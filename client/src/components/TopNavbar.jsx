@@ -1,8 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Code2, Home, LayoutDashboard, History, Sun, Moon, UserCircle } from 'lucide-react';
+import { Code2, Home, LayoutDashboard, History, Sun, Moon, UserCircle, LogIn, Zap } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 export default function TopNavbar({ isDarkMode, toggleTheme }) {
   const location = useLocation();
+  const { user } = useAuth();
   const isActive = (path) => location.pathname === path;
 
   return (
@@ -30,12 +32,32 @@ export default function TopNavbar({ isDarkMode, toggleTheme }) {
             {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
           </button>
           
-          <Link to="/profile" className="relative group">
-            <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-[#6366f1] to-[#a855f7] opacity-70 group-hover:opacity-100 animate-pulse blur-[4px] transition-opacity" />
-            <div className={`relative p-2 rounded-full ${isDarkMode ? 'bg-[#0f172a]' : 'bg-white'}`}>
-               <UserCircle size={24} className="text-[#6366f1]" />
-            </div>
-          </Link>
+          {user ? (
+            <>
+              {/* Credits Badge */}
+              <div className={`hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-sm font-bold ${isDarkMode ? 'bg-[#6366f1]/10 border-[#6366f1]/30 text-[#a855f7]' : 'bg-indigo-50 border-indigo-200 text-[#6366f1]'}`}>
+                <Zap size={16} className="fill-current" />
+                <span>{user.credits} Credits</span>
+              </div>
+
+              {/* Profile Icon */}
+              <Link to="/profile" className="relative group" title={user.name}>
+                <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-[#6366f1] to-[#a855f7] opacity-70 group-hover:opacity-100 animate-pulse blur-[4px] transition-opacity" />
+                <div className={`relative p-2 rounded-full ${isDarkMode ? 'bg-[#0f172a]' : 'bg-white'}`}>
+                  <UserCircle size={24} className="text-[#6366f1]" />
+                </div>
+              </Link>
+            </>
+          ) : (
+            /* Sign In Button when logged out */
+            <Link
+              to="/login"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-white font-bold text-sm shadow-lg shadow-indigo-500/25 hover:opacity-90 transition-all"
+            >
+              <LogIn size={18} />
+              <span>Sign In</span>
+            </Link>
+          )}
         </div>
       </div>
     </header>

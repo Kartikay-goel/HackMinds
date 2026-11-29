@@ -1,11 +1,17 @@
 import { useState, useEffect } from 'react';
-import { API_BASE_URL } from '../api';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
-import { Terminal, Cpu, Database, Zap, Rocket, Presentation, Copy, Server, Smartphone, Microchip } from 'lucide-react';
+import { Terminal, Cpu, Database, Zap, Rocket, Presentation, Copy, Server, Smartphone, Microchip, Lock } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+
 
 export default function GeneratePage({ isDarkMode, showToast }) {
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [techStack, setTechStack] = useState('');
   const [scale, setScale] = useState('Hackathon MVP');
   const [result, setResult] = useState('');
@@ -55,7 +61,10 @@ export default function GeneratePage({ isDarkMode, showToast }) {
     setLoading(true); setResult('');
     setError("");
     try {
-      const response = await axios.post(`${API_BASE_URL}/api/generate-project`, { projectScale: `${scale}`, techStack: `${techStack}`, generatePitch: false, currentBlueprint: "" });
+      const response = await axios.post(`${API_BASE_URL}/api/generate-project`, 
+        { projectScale: `${scale}`, techStack: `${techStack}`, generatePitch: false, currentBlueprint: "" },
+       { withCredentials: true }
+      );
       setResult(response.data.data);
     } catch (error) {
       if (error.response?.status === 429) {
@@ -77,8 +86,8 @@ export default function GeneratePage({ isDarkMode, showToast }) {
         projectScale: scale,
         techStack: techStack,
         generatePitch: true,
-        currentBlueprint: result 
-        
+        currentBlueprint: result
+
 
       });
       setResult(prev => prev + "\n\n---\n\n" + response.data.data);
@@ -165,10 +174,34 @@ export default function GeneratePage({ isDarkMode, showToast }) {
 
 
           </div>
-          <button type="submit" disabled={loading} style={buttonGlowStyle} className="group relative flex items-center w-full md:w-auto justify-center gap-3 bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-white px-10 py-4 rounded-2xl font-black text-lg transition-all hover:scale-105 disabled:opacity-50 overflow-hidden">
-            <span className="relative z-10">{loading ? "Processing..." : "Ignite Architecture"}</span>
-            {!loading && <Rocket size={20} className="relative z-10 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />}
-          </button>
+          {user ? (
+            <button
+              type="submit"
+              disabled={loading}
+              style={buttonGlowStyle}
+              className="group relative flex items-center w-full md:w-auto justify-center gap-3 bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-white px-10 py-4 rounded-2xl font-black text-lg transition-all hover:scale-105 disabled:opacity-50 overflow-hidden"
+            >
+              <span className="relative z-10">
+                {loading ? "Processing..." : "Ignite Architecture"}
+              </span>
+              {!loading && (
+                <Rocket
+                  size={20}
+                  className="relative z-10 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
+                />
+              )}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate("/login")}
+              className="group relative flex items-center w-full md:w-auto justify-center gap-3 bg-slate-800 hover:bg-slate-700 border border-white/10 text-white px-10 py-4 rounded-2xl font-black text-lg transition-all hover:scale-105"
+            >
+              <Lock size={20} className="text-[#a855f7]" />
+              <span>Log in to Ignite</span>
+            </button>
+          )}
+
         </div>
       </motion.form>
 

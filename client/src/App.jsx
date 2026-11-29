@@ -1,18 +1,22 @@
 import { useState } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
 
-// Import your newly created modular components
+
 import TopNavbar from './components/TopNavbar';
 import Toast from './components/Toast';
 import HomePage from './components/HomePage';
 import GeneratePage from './components/GeneratePage';
 import ProfilePage from './components/ProfilePage';
 import HistoryPage from './components/HistoryPage';
+import AuthPage from './components/AuthPage';
+
 
 export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [toastMessage, setToastMessage] = useState('');
   const [isToastVisible, setIsToastVisible] = useState(false);
+  const { user, authLoading } = useAuth();
 
   const showToast = (message) => {
     setToastMessage(message); 
@@ -20,6 +24,13 @@ export default function App() {
     setTimeout(() => setIsToastVisible(false), 3000);
   };
 
+    if (authLoading) {
+    return (
+      <div className="min-h-screen bg-[#0f172a] flex items-center justify-center text-[#6366f1] font-mono">
+        &gt; Initializing Session...
+      </div>
+    );
+  }
   return (
     <Router>
       <div className={`${isDarkMode ? 'dark' : ''}`}>
@@ -37,10 +48,16 @@ export default function App() {
           {/* Main Routing Content Container */}
           <main className="flex-1 w-full max-w-7xl mx-auto p-6 md:p-12 relative z-10">
             <Routes>
+              {/* Public Routes */}
               <Route path="/" element={<HomePage isDarkMode={isDarkMode} />} />
               <Route path="/generate" element={<GeneratePage isDarkMode={isDarkMode} showToast={showToast} />} />
-              <Route path="/profile" element={<ProfilePage isDarkMode={isDarkMode} showToast={showToast} />} />
-              <Route path="/history" element={<HistoryPage isDarkMode={isDarkMode} />} />
+              
+              {/* Auth Route: Agar user pehle se logged in hai toh /generate par bhej dein */}
+              <Route path="/login" element={!user ? <AuthPage isDarkMode={isDarkMode} showToast={showToast} /> : <Navigate to="/generate" />} />
+              
+              {/* Protected Routes: Agar user logged out hai toh /login par bhej dein */}
+              <Route path="/profile" element={user ? <ProfilePage isDarkMode={isDarkMode} showToast={showToast} /> : <Navigate to="/login" />} />
+              <Route path="/history" element={user ? <HistoryPage isDarkMode={isDarkMode} /> : <Navigate to="/login" />} />
             </Routes>
           </main>
           
